@@ -1,4 +1,4 @@
-[PUN2 Splash Image](https://assetstorev1-prd-cdn.unity3d.com/key-image/ead7c968-33d1-4b2d-b6b3-76159c438a94.jpg)
+![PUN2 Splash Image](https://assetstorev1-prd-cdn.unity3d.com/key-image/ead7c968-33d1-4b2d-b6b3-76159c438a94.jpg)
 1. [What is PUN?](#what-is-pun)
 2. [Why use PUN?](#why-use-pun)
 3. [How to use PUN?](#how-to-use-pun)
