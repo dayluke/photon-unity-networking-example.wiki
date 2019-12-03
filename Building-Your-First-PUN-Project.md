@@ -86,3 +86,37 @@ public void Connect()
         }
 }
 ```
+
+
+Now that we have handled most of the user-made scripts, we need to override some methods from the `MonoBehaviourPunCallbacks` class, which we used to inherit this script from. We do this to add custom functionality, as well as print helpful messages to the console log. These methods haven't been commented very much as a description can be seen in their `Debug.Log...` methods that we call. There are 4 methods which we will override:
+```c#
+public override void OnConnectedToMaster()
+{
+        if (isConnecting)
+        {
+            Debug.Log("Assets/Scripts/Launcher: OnConnectedToMaster() was called.");
+            PhotonNetwork.JoinRandomRoom(); //Try and join a potential existing room, else, we'll call OnJoinRandomFailed().
+        }
+}
+
+
+public override void OnDisconnected(DisconnectCause cause)
+{
+        controlPanel.SetActive(true);
+        progressLabel.SetActive(false);
+        Debug.LogWarningFormat("Assets/Scripts/Launcher: OnDisconnected() was called with reason {0}.", cause);
+}
+
+public override void OnJoinRandomFailed(short returnCode, string message)
+{
+        Debug.Log("Assets/Scripts/Launcher: OnJoinRandomFailed() was called, as no random room available, so we create one by calling PhotonNetwork.CreateRoom.");
+        PhotonNetwork.CreateRoom(null, new RoomOptions { MaxPlayers = maxPlayersPerRoom });
+}
+
+public override void OnJoinedRoom()
+{
+        Debug.LogFormat("We load the {0}", gameSceneName);
+        PhotonNetwork.LoadLevel(gameSceneName);
+        Debug.Log("Assets/Scripts/Launcher: OnJoinedRoom() called, so this client is now in a room.");
+}
+```
