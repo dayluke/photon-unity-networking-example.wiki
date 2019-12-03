@@ -11,7 +11,10 @@ Go ahead and enter your email address; this will register you to the Photon serv
 Once you've finished importing the PUN plugin, you should be able to find a 'PhotonServerSettings' asset. This is used to configure a lot of the settings that your implementation of PUN will use, for example in the `ConnectUsingSettings` method. I set the 'FixedRegion' property to `eu` as this will always be the closest region to me. Also change the 'PUN Logging' to `Full`, as this will enable us to see everything that is happening behind the scenes in the Console Log.
 
 ### Lobby Scene
-If you haven't already, create a new scene - call it something suitable, such as 'Lobby'. Create a C# script called 'LobbyManager', and attach this to an empty GameObject called 'Lobby Manager'. Double click on the script you've just created to edit it. First of all, let's started by adding some namespaces which we will use later:
+If you haven't already, create a new scene - call it something suitable, such as 'Lobby'. We'll create some assets that we will use later:
+* Create a canvas, in the scene, and add a Text GameObject as a child to the canvas, setting the text as "Connecting...".
+* Create a panel, as a child of the canvas, again. Add a button and an InputField as children to this panel. Alter the text component in both of these children as you see fit.
+* Create a C# script called 'LobbyManager', and attach this to an empty GameObject called 'Lobby Manager'. Double click on the script you've just created to edit it. First of all, let's started by adding some namespaces which we will use within the script:
 ```c#
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,10 +29,10 @@ Ok, awesome. Now let's add some variables to our script. I have commented all of
 ```c#
 const string playerNamePrefKey = "PlayerName"; // Used to store the players name in player prefs.
 
-[SerializeField] private string gameSceneName; // Used to change scene when we are join a room.
-[SerializeField] private GameObject controlPanel; // Used to show/hide the play button and input field.
-[SerializeField] private GameObject progressLabel; // Used to display "Connecting..." to once the Connect() funtion is called.
-[SerializeField] private InputField playerNameInput; // Used to retrieve the player's entered nickname.
+[SerializeField] private string gameSceneName = ""; // Used to change scene when we are join a room.
+[SerializeField] private GameObject controlPanel = null; // Used to show/hide the play button and input field.
+[SerializeField] private GameObject progressLabel = null; // Used to display "Connecting..." to once the Connect() funtion is called.
+[SerializeField] private InputField playerNameInput = null; // Used to retrieve the player's entered nickname.
 [SerializeField] private byte maxPlayersPerRoom = 5; // Used to set a limit to the number of players in a room.
 
 private string gameVersion = "1"; // Used to separate users from each other by gameVersion.
@@ -120,3 +123,6 @@ public override void OnJoinedRoom()
         Debug.Log("Assets/Scripts/Launcher: OnJoinedRoom() called, so this client is now in a room.");
 }
 ```
+And, with that, we have completed our first PUN script. Congratulations! Before playing this, you will need to make sure this script is attached to a GameObject, and assign some components to the exposed fields in the inspector. Assign the `Control Panel` and `Progress Label` as the panel and 'Connecting...' text that you created earlier. Also, assign the input field to the `Player Name Input`. Add an 'OnClick' event to the button which you created by selecting the `Connect` method in the dropdown. This method will be called when you press the button.
+
+You should be able to play the scene, and click the play button, which, in turn, should display a bunch of messages to the console log saying things such as 'Connected to master, and 'JoinedRoom', etc. You may also get an error, saying that you haven't assigned a game scene name, or a scene doesn't exist with this name. We will fix this and move onto programming the main hunk and multiplayer part of the game - with player movement and instantiation. [Click here]() to follow the next part.
