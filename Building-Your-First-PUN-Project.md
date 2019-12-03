@@ -18,7 +18,71 @@ using UnityEngine.UI;
 using Photon.Pun;
 using Photon.Realtime;
 ```
-We will also need to inherit our class from the `MonoBehaviourPunCallbacks`, instead of Unity's `MonoBehaviour`. This is because PUN exposes some crucial methods, through this class, making it very easy to do many things.
+We will also need to inherit our class from the `MonoBehaviourPunCallbacks`, instead of Unity's `MonoBehaviour`. This is because PUN exposes some crucial methods, through this class, making it very easy to do implement many multiplayer features.
 ```c#
 public class LobbyManager : MonoBehaviourPunCallbacks
+```
+Ok, awesome. Now let's add some variables to our script. I have commented all of these so you can better understand their use, however, when we come to use them in code or editor I will attempt to explain the reason for using them.
+```c#
+const string playerNamePrefKey = "PlayerName"; // Used to store the players name in player prefs.
+
+[SerializeField] private string gameSceneName; // Used to change scene when we are join a room.
+[SerializeField] private GameObject controlPanel; // Used to show/hide the play button and input field.
+[SerializeField] private GameObject progressLabel; // Used to display "Connecting..." to once the Connect() funtion is called.
+[SerializeField] private InputField playerNameInput; // Used to retrieve the player's entered nickname.
+[SerializeField] private byte maxPlayersPerRoom = 5; // Used to set a limit to the number of players in a room.
+
+private string gameVersion = "1"; // Used to separate users from each other by gameVersion.
+private bool isConnecting; // Used to stop us from immediately joining the room if we leave it.
+```
+A key mechanic to understand about PUN is its master client system. A master client holds all of the main functionality of the game, whereas a regular user is just a player that is connected to the same room/game as a master client. An optional one-line method that can be fairly useful is:
+```c#
+private void Awake()
+{
+        // Means we can use PhotonNetwork.LoadLevel() on the master client and all clients in the same room sync their level automatically
+        PhotonNetwork.AutomaticallySyncScene = true;
+}
+```
+
+The `Awake` method is called "when the script instance is being loaded". This means it will be called before the `Start` method, which is used to display the play button and player name input field:
+```c#
+private void Start()
+{
+        controlPanel.SetActive(true);
+        progressLabel.SetActive(false);
+}
+```
+
+Now, let's get into the nitty-gritty stuff: the `Connect` method. The `Connect` method is a fairly large one, so I've tried to break it up and easier to read using comments:
+```c#
+public void Connect()
+{
+        if (playerNameInput.text == "") // If the players input is blank, print an error.
+        {
+            Debug.LogError("Assets/Scripts/Launcher: No username has been set.");
+            return;
+        }
+
+        // Otherwise, set the player prefs variable to the player's input, and set it as their photon network nickname.
+        PlayerPrefs.SetString(playerNamePrefKey, playerNameInput.text);
+        PhotonNetwork.NickName = playerNameInput.text;
+
+        // Hide the play button and the player name input field, and show the 'connecting...' text.
+        controlPanel.SetActive(false);
+        progressLabel.SetActive(true);
+
+        isConnecting = true; // Stops us from immediately joining the room, again, if we leave.
+
+        if (PhotonNetwork.IsConnected) // Are we connected to the Photon Online Server?
+        {
+            // Attempt joining a Random Room. If it fails, we'll get notified in OnJoinRandomFailed() and we'll create one.
+            PhotonNetwork.JoinRandomRoom();
+        }
+        else
+        {
+            // Otherwise, connect to Photon Online Server.
+            PhotonNetwork.GameVersion = gameVersion;
+            PhotonNetwork.ConnectUsingSettings();
+        }
+}
 ```
