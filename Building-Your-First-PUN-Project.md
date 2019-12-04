@@ -1,3 +1,8 @@
+1. [Setup](#setup)
+2. [Creating a Lobby](#creating-a-lobby)
+3. [Creating a Game](#creating-a-game)
+4. [Pulling It All Together](#pulling-it-all-together)
+
 # Getting Started
 ## Setup
 First and foremost, install the **free** [PUN2 package](https://assetstore.unity.com/packages/tools/network/pun-2-free-119922) from the Unity Asset Store. Import all the scripts and assets it asks you to. It should prompt you with a "PUN Setup Wizard", asking you to provide an email address or 'AppId'.
@@ -170,7 +175,7 @@ private void LoadArena()
 {
         if (!PhotonNetwork.IsMasterClient)
         {
-            Debug.LogError("PhotonNetwork : Trying to Load a level but we are not the master Client");
+            Debug.LogError("PhotonNetwork : Trying to Load a level but we are not the master client");
         }
         
 }
@@ -199,3 +204,15 @@ public override void OnPlayerLeftRoom(Player other)
 }
 ```
 And with that, we have finished creating the GameManager script. Go ahead, and create an empty GameObject in the 'Game' scene, and attach this script. Assign the `Lobby Scene Name` to whatever your lobby scene is called (e.g. 'Lobby'), and we'll create a prefab to be assigned to the `Player Prefab` variable in the next section.
+
+### Player Prefab
+We're going to need to create a player prefab to spawn every time a player enters the room. To do this, we'll start by adding a Capsule GameObject to the game scene. As usual, be sure to name this GameObject something appropriate, such as "Player (Prefab)". Add a rigidbody component, with a frozen X and Z rotation, as well as a Photon View component and a Photon Transform View component. Ensure that only the position and rotation checkboxes are ticked in the transform view component, and add this to the 'Observed Components' in the Photon View component. This should change the 'Observe option' to "Unreliable on change" - if not, do this now.
+
+We're also going to want to add some children GameObjects to the player - let's start by adding a Camera GameObject as a child. Alter the transform of the Camera so that it is viewing from a first-person angle (I suggest Position: (0, 0.6, 0), with Rotation: (0, 0, 0)). 
+
+### Player Movement
+
+## Pulling It All Together
+
+Create a Plane GameObject, and name it "Floor". This will be what our players move around on.
+Make sure all your scenes are added to the build settings and build to an empty folder. Open the <Game Name>.exe it has created inside that folder, and click the play button in the editor. Clicking play in the Unity Editor makes the editor instance of the game the master, which means we are able to see more debug messages in the console. After your editor instance is in the game scene, click the play button in the .exe instance. You should now - if you have successfully followed the guide - see your other instance somewhere on the plane. You will be able to 'hit' the player and their health will be deducted on both instances. Congrats on your first multiplayer project! If you experienced any problems or found any errors/bugs, please let me know.
