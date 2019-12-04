@@ -229,7 +229,7 @@ public class PlayerMovement : MonoBehaviourPunCallbacks
 [SerializeField] private int maxHealth = 100; // Used to initialise the player's health.
 [SerializeField] private int currentHealth = 100; // Used to keep track of the player's health.
 [SerializeField] private int damage = 25; // Used to damage the receiving player.
-[SerializeField] private Image healthSlider; // Used to update the health bar above the player.
+[SerializeField] private Image healthSlider = null; // Used to update the health bar above the player.
 
 private Rigidbody rb; // Used to control the player's movement and apply physics to the player.
 private Camera cameraGO; // Used to control the player's looking and camera movement.
