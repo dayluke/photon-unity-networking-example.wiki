@@ -125,4 +125,77 @@ public override void OnJoinedRoom()
 ```
 And, with that, we have completed our first PUN script. Congratulations! Before playing this, you will need to make sure this script is attached to a GameObject, and assign some components to the exposed fields in the inspector. Assign the `Control Panel` and `Progress Label` as the panel and 'Connecting...' text that you created earlier. Also, assign the input field to the `Player Name Input`. Add an 'OnClick' event to the button which you created by selecting the `Connect` method in the dropdown. This method will be called when you press the button.
 
-You should be able to play the scene, and click the play button, which, in turn, should display a bunch of messages to the console log saying things such as 'Connected to master, and 'JoinedRoom', etc. You may also get an error, saying that you haven't assigned a game scene name, or a scene doesn't exist with this name. We will fix this and move onto programming the main hunk and multiplayer part of the game - with player movement and instantiation. [Click here]() to follow the next part.
+You should be able to play the scene, and click the play button, which, in turn, should display a bunch of messages to the console log saying things such as 'Connected to master, and 'JoinedRoom', etc. You may also get an error, saying that you haven't assigned a game scene name, or a scene doesn't exist with this name. We will fix this and move onto programming the main hunk and multiplayer part of the game - with player movement and instantiation, in the next section.
+
+## Creating a Game
+So, now that we've finished making the Lobby scene for our example project, let's create a game scene - named 'Game'. Set the `Game Scene Name` of the Lobby Manager (in the Lobby scene) to the name of the game scene that you've just created. Ok, we'll now create a Game Manager to handle player joining and leaving the room.
+
+### Game Manager
+Start by creating a new script called 'GameManager', and let's add the namespaces, as we did last time, and inherit it from the `MonoBehaviourPunCallbacks` class:
+```c#
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Photon.Pun;
+using Photon.Realtime;
+
+public class GameManager : MonoBehaviourPunCallbacks
+```
+As before, we'll move on by creating a couple of variables:
+```c#
+[SerializeField] private string lobbySceneName = ""; // Used to change to the lobby scene, if the player leaves.
+[SerializeField] private GameObject playerPrefab = null; // Used to spawn a player prefab model.
+```
+In the `Start` method, we will instantiate (spawn/clone) the player prefab, so that the player can take control of a character. Using PUN, we can create a networked GameObject, which "must have a PhotonView component (and a ViewID) as identifier via the network". PUN's instantiate method looks for a prefab matching the string you passed it, in the 'Resources' folder.
+```c#
+private void Start()
+{
+        PhotonNetwork.Instantiate(playerPrefab.name, new Vector3(Random.Range(-2, 2), 1f, Random.Range(-2, 2)), Quaternion.identity);
+}
+```
+Next, let's created methods to handle if the player leaves the room. Because we are using networking, we need to tell the network that the player has decided to leave, so we call:
+```c#
+public override void OnLeftRoom()
+{
+        SceneManager.LoadScene(lobbySceneName); // Sends us back to the lobby scene.
+}
+
+public void LeaveRoom()
+{
+        PhotonNetwork.LeaveRoom(); // Tells the network that we're leaving the room.
+}
+```
+The next few methods that we'll write are mainly for debugging purposes, as they are useful to see when a player leaves or enters a room. These methods can be altered to add functionality, however.
+```c#
+private void LoadArena()
+{
+        if (!PhotonNetwork.IsMasterClient)
+        {
+            Debug.LogError("PhotonNetwork : Trying to Load a level but we are not the master Client");
+        }
+        
+}
+
+public override void OnPlayerEnteredRoom(Player other)
+{
+        Debug.LogFormat("OnPlayerEnteredRoom() {0}", other.NickName); // not seen if you're the player connecting
+
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            Debug.LogFormat("OnPlayerEnteredRoom IsMasterClient {0}", PhotonNetwork.IsMasterClient); // called before OnPlayerLeftRoom
+        }
+}
+
+
+public override void OnPlayerLeftRoom(Player other)
+{
+        Debug.LogFormat("OnPlayerLeftRoom() {0}", other.NickName); // seen when other disconnects
+
+
+        if (PhotonNetwork.IsMasterClient)
+        {
+            Debug.LogFormat("OnPlayerLeftRoom IsMasterClient {0}", PhotonNetwork.IsMasterClient); // called before OnPlayerLeftRoom
+        }
+}
+```
+And with that, we have finished creating the GameManager script. Go ahead, and create an empty GameObject in the 'Game' scene, and attach this script. Assign the `Lobby Scene Name` to whatever your lobby scene is called (e.g. 'Lobby'), and we'll create a prefab to be assigned to the `Player Prefab` variable in the next section.
